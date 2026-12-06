@@ -150,7 +150,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#3d
 <button class="hb" id="hbNew" style="left:48.8%;top:49.9%;width:43.3%;height:8.8%" aria-label="Начать новую игру"></button>
 <button class="hb" id="hbRate" style="left:48.3%;top:60.6%;width:44%;height:8.8%" aria-label="Рейтинг"></button>
 <button class="hb" id="hbSet" style="left:47.9%;top:70.9%;width:44.5%;height:9%" aria-label="Настройки"></button>
-<span id="gameVersion">v38</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
+<span id="gameVersion">v40</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
 </div></div>
 <div id="app">
   <div id="hud">
@@ -1630,28 +1630,70 @@ function slotHold(x,y,w,h,e,cost){
   coinIcon(x+w/2-pw/2+9,y+h-10,4.5);
   txt(fmt(cost),x+w/2+5,y+h-9.5,'900 9.5px '+TF,afford?'#1d6fd8':'#3b2a22');
 }
+// v40: category-specific refrigerated displays; stock and repair rules unchanged.
+function v40Food(pid,x,y,k){
+  g.save();g.translate(x,y);g.scale(k,k);
+  const R=(x,y,w,h,r,c)=>{g.fillStyle=c;rr(x,y,w,h,r);g.fill();};
+  const O=(x,y,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();};
+  if(pid==='milk'||pid==='juice'){
+    const c=pid==='milk'?'#f4f4e9':'#f6b445',d=pid==='milk'?'#4b9ed0':'#ee762c';
+    R(-3.1,-4,6.2,9,.7,c);v31Shape([-3.1,-4,-1.7,-6.2,2,-6.2,3.1,-4],d);R(-3.1,-1.6,6.2,3.3,.3,d);R(-2.2,-4,1,7,.3,'#ffffff90');R(-1,-5.7,2,1.3,.3,'#f8faf8');
+  }else if(pid==='soda'){
+    R(-2.8,-5.1,5.6,10,1.4,'#d94c53');R(-2.2,-5.4,4.4,1,.4,'#dce4e5');R(-2.2,4,4.4,1,.4,'#a5bac1');R(-1.6,-2,3.2,2.4,.4,'#fff5df');
+  }else if(pid==='egg'){
+    R(-5,-1,10,5.8,1.3,'#a88f68');for(const xx of [-3,0,3]){O(xx,-1,1.6,2.4,'#f8e6cc');O(xx-.4,-1.8,.5,.9,'#fff8e9');}
+  }else if(pid==='cheese'){
+    v31Shape([-4.6,3,-4.6,-1,2,-4.6,5,-.4,5,3.8],'#e9b64d');v31Shape([-4.6,-1,2,-4.6,5,-.4,-1.4,1.8],'#ffdc7f');O(.1,2.1,.8,.55,'#c8943d');O(2.7,.3,.6,.6,'#cf9d40');
+  }else if(pid==='meat'||pid==='fish'||pid==='sushi'||pid==='lobster'){
+    R(-5,-4,10,8,1.4,'#e1e9e9');R(-4.3,-3.3,8.6,6.6,1.1,'#243845');
+    if(pid==='meat'){O(0,0,3.6,2.7,'#b85c5b');O(1,-.4,1.6,1.1,'#f1a499');}
+    else if(pid==='fish'){O(-.7,0,3.1,1.7,'#9cc8d8');v31Shape([2,0,4,-2,4,2],'#80aabf');O(-2,-.4,.35,.35,'#253d4a');}
+    else if(pid==='sushi'){for(const xx of [-2,2]){O(xx,0,1.9,2.3,'#203d36');O(xx,0,1.4,1.6,'#f5e6ca');O(xx,0,.7,.8,'#ea8765');}}
+    else {O(0,0,2.4,2.8,'#e36b48');O(-2.6,-1.4,1.2,1.5,'#e78a62');O(2.6,-1.4,1.2,1.5,'#e78a62');}
+    R(-4,-3.1,7.8,.65,.3,'#ffffff88');
+  }else if(pid==='cake'||pid==='donut'){
+    R(-4.5,2.8,9,1.2,.4,'#eee8d8');if(pid==='cake'){R(-3.8,-3.4,7.6,6.5,1.2,'#d7a47c');R(-3.8,-3.4,7.6,2.2,1,'#f4d0d5');R(-3.5,.1,7,1,.3,'#f5e1bd');O(.5,-3.8,1.2,1.1,'#dc6670');}else{O(0,-.2,3.8,3.4,'#c49258');O(0,-.8,3.6,2.7,'#e7a5bc');O(0,-.5,1.05,1,'#72503c');}
+  }else if(pid==='ice'){
+    v31Shape([-2.8,-.4,2.8,-.4,0,5],'#d2a165');O(0,-2.5,3,3,'#f4c3ce');O(-.9,-3.4,1,.8,'#ffe8ef');
+  }else{txt(PM[pid].e,0,0,'10px '+EF,'#000');}
+  g.restore();
+}
 function drawFridge(i){
   const id=FRK[i],d=FR[id],L=S.fridges[id]|0,x=WX(i),y=85,w=56,h=34;
   if(L<=0){slotHold(x,y,w,h,d.e,d.cost);return;}
-  fridgeShell(x,y,w,h,d.col);
-  const n=d.ids.length,sl=(w-8)/n,bk=fBroken(id);
+  const grocery=(S.shop|0)===0,bk=fBroken(id),n=d.ids.length,sl=(w-10)/n;
+  g.save();
+  // Opaque cabinet body and recessed interior, no full-scene lighting overlay.
+  g.fillStyle='rgba(25,39,48,.20)';rr(x+2,y+3,w+1,h,5);g.fill();
+  g.fillStyle=grad(x,y,x+w,y+h,[[0,'#e5e9e8'],[.46,'#bac9cc'],[1,'#637982']]);rr(x,y,w,h,4);g.fill();
+  g.fillStyle='#465963';rr(x+2,y+5,w-4,h-9,3);g.fill();
+  g.fillStyle=grad(0,y+6,0,y+h-5,[[0,grocery?'#c5dee4':'#e5d7c6'],[.4,grocery?'#7b9da7':'#b0a191'],[1,grocery?'#4f6b78':'#635a59']]);rr(x+4,y+6,w-8,h-12,2);g.fill();
+  g.fillStyle=d.col;rr(x+3,y+1,w-6,4,1.5);g.fill();
+  g.fillStyle='#e7e9dc';g.fillRect(x+5,y+6,w-10,.8);
+  g.fillStyle='#50636b';g.fillRect(x+4,y+17.5,w-8,1.6);g.fillRect(x+4,y+28,w-8,1.6);
+  g.fillStyle='#b8c5c6';g.fillRect(x+4,y+18.7,w-8,.6);
   d.ids.forEach((pid,k)=>{
-    const p=PM[pid],f=stk(pid)/capP(p),px=x+4+sl*(k+.5);
-    g.globalAlpha=stk(pid)<=0?.22:1;
-    txt(p.e,px,y+13,'11px '+EF,'#000');
-    if(f>.35)txt(p.e,px,y+26,'11px '+EF,'#000');
+    const p=PM[pid],stock=stk(pid),cap=capP(p),f=cap>0?stock/cap:0,px=x+5+sl*(k+.5);
+    g.globalAlpha=stock<=0?.2:1;
+    if(grocery){v40Food(pid,px,y+12.3,.76);if(f>.35)v40Food(pid,px,y+23,.76);}
+    else{txt(p.e,px,y+12.5,'9px '+EF,'#000');if(f>.35)txt(p.e,px,y+23.4,'9px '+EF,'#000');}
     g.globalAlpha=1;
   });
-  for(let k=0;k<L;k++){g.fillStyle='#ffd34d';g.beginPath();g.arc(x+w-7-k*5.5,y+h-4,1.9,0,7);g.fill();}
-  if(!bk){g.fillStyle='rgba(190,240,255,'+(.12+.06*Math.sin(tAll*2+i))+')';rr(x+3,y+6,w-6,h-9,3);g.fill();}
-  else{
-    g.fillStyle='rgba(30,10,10,.55)';rr(x+3,y+6,w-6,h-9,3);g.fill();
-    const pu=.5+.5*Math.sin(tAll*7);
-    g.lineWidth=3;g.strokeStyle='rgba(255,70,50,'+(.45+.5*pu)+')';rr(x-2,y-2,w+4,h+4,7);g.stroke();
+  // Door frames, handles and narrow reflections confined to the cabinet.
+  g.fillStyle='#7d949b';g.fillRect(x+27.4,y+6,1.2,h-12);
+  g.fillStyle='#e0ebed';rr(x+24.8,y+13,1.4,8,.7);g.fill();rr(x+29.8,y+13,1.4,8,.7);g.fill();
+  g.fillStyle='rgba(255,255,255,.19)';v31Shape([x+6,y+7,x+9,y+7,x+5,y+18,x+5,y+11],g.fillStyle);
+  g.fillStyle='#52646a';rr(x+3,y+30,w-6,3,1);g.fill();
+  g.fillStyle='#9caeb0';for(let j=0;j<5;j++)g.fillRect(x+6+j*2.7,y+31,1.5,.7);
+  g.fillStyle=bk?'#ef6455':'#63d9a1';g.beginPath();g.arc(x+w-4,y+3,1.15,0,7);g.fill();
+  for(let k=0;k<L;k++){g.fillStyle='#ffd34d';g.beginPath();g.arc(x+w-7-k*5.5,y+h-2.7,1.45,0,7);g.fill();}
+  if(bk){
+    g.fillStyle='rgba(30,10,10,.48)';rr(x+3,y+6,w-6,h-9,3);g.fill();
+    const pu=.5+.5*Math.sin(tAll*7);g.lineWidth=3;g.strokeStyle='rgba(255,70,50,'+(.45+.5*pu)+')';rr(x-2,y-2,w+4,h+4,7);g.stroke();
     txt('🔧',x+w/2,y+17+Math.sin(tAll*14)*1.5,'17px '+EF,'#000');
-    g.fillStyle='#e5433d';rr(x+w/2-21,y+h+3,42,13,6.5);g.fill();
-    txt('ЧИНИ!',x+w/2,y+h+9.8,'900 8.5px '+TF,'#fff');
+    g.fillStyle='#e5433d';rr(x+w/2-21,y+h+3,42,13,6.5);g.fill();txt('ЧИНИ!',x+w/2,y+h+9.8,'900 8.5px '+TF,'#fff');
   }
+  g.restore();
 }
 function drawCoffee(){
   const x=WX(5),y=85,w=56,h=34;
@@ -2587,6 +2629,60 @@ drawShelf=function(i){
   g.fillStyle='rgba(126,94,44,.25)'; g.fillRect(x+15,y+70.7,SHW-30,1);
   g.restore();
 };
+
+
+/* v39 — checkout detailing pass: conveyor, scanner, terminal, bagging zone and receipts. */
+const v39Reg3=drawReg;
+drawReg=function(i){
+  v39Reg3(i);
+  const r=S.regs[i]; if(!r) return;
+  const cx=RX[i],x=cx-50,y=CT,w=100,h=46;
+  g.save();
+  // floor shadow / anchoring
+  g.fillStyle='rgba(18,26,30,.18)'; g.beginPath(); g.ellipse(cx+2,y+h+8,52,8,0,0,7); g.fill();
+  // conveyor belt body repaint for more depth
+  g.fillStyle=grad(x+8,y+25,x+58,y+35,[[0,'rgba(20,26,30,.70)'],[.55,'rgba(48,58,66,.88)'],[1,'rgba(24,30,35,.80)']]); rr(x+8,y+24,49,11,4); g.fill();
+  g.fillStyle='rgba(255,255,255,.14)'; rr(x+10,y+25.2,45,1.7,1); g.fill();
+  g.fillStyle='rgba(255,255,255,.08)';
+  for(let k=0;k<5;k++) g.fillRect(x+14+k*8.2,y+27.2,4.8,5.2);
+  // scanner arch
+  g.fillStyle='#ff7b42'; rr(x+58,y+19,10,17,3); g.fill();
+  g.fillStyle='#2b3137'; rr(x+60,y+17,6,5,2); g.fill();
+  g.fillStyle='rgba(255,246,215,.85)'; rr(x+59,y+22.2,8,2.2,1.1); g.fill();
+  g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(x+63,y+19); g.lineTo(x+63,y+35); g.stroke();
+  // scanner beam while active
+  const c=queues[i][0];
+  if(c&&c.state==='queue'&&ready(c)&&c.items.length>c.scanned){
+    const pulse=.55+.45*Math.sin(tAll*14+i);
+    g.fillStyle='rgba(255,84,84,'+(0.16*pulse)+')'; g.beginPath(); g.moveTo(x+61,y+24); g.lineTo(x+44,y+34); g.lineTo(x+47,y+37); g.lineTo(x+64,y+27); g.closePath(); g.fill();
+  }
+  // terminal / screen cluster
+  g.fillStyle='#2b3138'; rr(x+71,y+3,25,19,5); g.fill();
+  g.fillStyle=grad(0,y+3,0,y+14,[[0,'#c8f0ff'],[1,'#5fa4bf']]); rr(x+73.5,y+5.3,20,8,2.4); g.fill();
+  g.fillStyle='rgba(255,255,255,.45)'; g.fillRect(x+75,y+6.5,5,1.2);
+  g.fillStyle='#6a727b';
+  for(let ry=0;ry<2;ry++)for(let cx2=0;cx2<3;cx2++) rr(x+74+cx2*6.2,y+14.2+ry*3.4,4.2,2.2,0.8),g.fill();
+  // card terminal on side
+  g.fillStyle='#394148'; rr(x+82,y+25,12,11,2.5); g.fill();
+  g.fillStyle='#a5f0ba'; rr(x+84,y+27,8,3.2,1.2); g.fill();
+  g.fillStyle='#242a2f'; rr(x+84,y+31.5,8,2,0.8); g.fill();
+  // bagging zone
+  g.fillStyle='#d9e6d8'; rr(x+70,y+24,14,11,2.5); g.fill();
+  g.fillStyle='#f7fbf3'; rr(x+71.5,y+22.5,11,3.3,1.6); g.fill();
+  g.strokeStyle='rgba(117,133,116,.6)'; g.lineWidth=1; g.beginPath(); g.arc(x+77,y+25.2,3.2,Math.PI,0); g.stroke();
+  // paper bags stack
+  g.fillStyle='#d6aa72'; rr(x+95,y+25,6,10,1.2); g.fill();
+  g.fillStyle='#ecc995'; rr(x+96,y+23.8,4,2.4,0.8); g.fill();
+  g.fillStyle='#c99558'; rr(x+102,y+27.2,5,8,1.2); g.fill();
+  g.fillStyle='#edc78f'; rr(x+103,y+26,3,2.1,0.8); g.fill();
+  // cashier nameplate / lane label
+  g.fillStyle='rgba(255,249,236,.96)'; rr(x+7,y-7,21,8,4); g.fill();
+  txt('К'+(i+1),x+17.5,y-1.4,'900 6.4px '+TF,'#6b4c2b');
+  // tiny receipt tray accent
+  g.fillStyle='rgba(255,255,255,.9)'; rr(x+66,y+4,3.6,10,1); g.fill();
+  g.fillStyle='rgba(190,190,190,.8)'; g.fillRect(x+66.7,y+7,2.2,0.8); g.fillRect(x+66.7,y+9.1,2.2,0.8);
+  g.restore();
+};
 function draw(){
   // Crop the opaque world cache directly into the complete viewport. No black clear.
   ctx.setTransform(1,0,0,1,0,0);
@@ -3280,7 +3376,7 @@ $('hbRate').addEventListener('click',()=>{
 });
 function setHtml(){
   const tg=on=>'<b>'+(on?'Вкл':'Выкл')+'</b>';
-  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v38</div>'+
+  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v40</div>'+
     '<div class="hset"><span>🔊 Звуки</span><button class="btn '+(S.muted?'gray':'')+'" data-h="mute" style="min-width:72px">'+(S.muted?'Выкл':'Вкл')+'</button></div>'+
     (document.fullscreenEnabled||document.webkitFullscreenEnabled?'<div class="hset"><span>⛶ Во весь экран</span><button class="btn '+(fsOn()?'':'gray')+'" data-h="fs" style="min-width:72px">'+(fsOn()?'Вкл':'Выкл')+'</button></div>':'')+
     '<div class="hset"><span>🎵 Музыка</span><button class="btn '+(S.music?'':'gray')+'" data-h="music" style="min-width:72px">'+(S.music?'Вкл':'Выкл')+'</button></div>';
