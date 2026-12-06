@@ -150,7 +150,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#3d
 <button class="hb" id="hbNew" style="left:48.8%;top:49.9%;width:43.3%;height:8.8%" aria-label="Начать новую игру"></button>
 <button class="hb" id="hbRate" style="left:48.3%;top:60.6%;width:44%;height:8.8%" aria-label="Рейтинг"></button>
 <button class="hb" id="hbSet" style="left:47.9%;top:70.9%;width:44.5%;height:9%" aria-label="Настройки"></button>
-<span id="gameVersion">v36</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
+<span id="gameVersion">v37</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
 </div></div>
 <div id="app">
   <div id="hud">
@@ -1141,10 +1141,6 @@ function paintBG(){
   for(let ix=ix0;ix<=ix1;ix++){g.moveTo(ix*36,84);g.lineTo(ix*36,H-46);}
   for(let y=84;y<=H-46;y+=36){g.moveTo(X0,y);g.lineTo(X1,y);}
   g.stroke();
-  g.fillStyle=grad(0,84,W,H-46,[[0,'rgba(255,255,255,.2)'],[.4,'rgba(255,255,255,0)'],[.7,'rgba(255,255,255,.1)'],[1,'rgba(255,255,255,0)']]);
-  g.fillRect(X0,84,X1-X0,H-130);
-  // пятна света
-  for(const l of[[135,190],[405,190],[135,340],[405,340],[270,500],[270,660]])glow(l[0],l[1],175,'rgba(255,248,220,.42)','rgba(255,248,220,0)');
   // дорожки у касс
   for(const cx of RX){
     g.fillStyle='rgba(255,255,255,.26)';rr(cx-27,420,54,160,12);g.fill();
@@ -1158,11 +1154,6 @@ function paintBG(){
   g.strokeStyle='#f0d9a8';g.lineWidth=2;rr(15,H-119,50,66,5);g.stroke();
   g.fillStyle='#f0d9a8';
   for(let k=0;k<4;k++){g.beginPath();g.moveTo(40,H-110+k*16);g.lineTo(46,H-104+k*16);g.lineTo(40,H-98+k*16);g.lineTo(34,H-104+k*16);g.closePath();g.fill();}
-  // световые лучи из окон
-  for(const wx of[22,408]){
-    g.fillStyle=grad(0,84,0,340,[[0,'rgba(255,248,210,.32)'],[1,'rgba(255,248,210,0)']]);
-    g.beginPath();g.moveTo(wx+4,84);g.lineTo(wx+106,84);g.lineTo(wx+190,340);g.lineTo(wx+60,340);g.closePath();g.fill();
-  }
   // ковровая дорожка от входа
   g.save();g.shadowColor='rgba(40,20,10,.25)';g.shadowBlur=4;g.shadowOffsetY=2;
   g.fillStyle=T.carpet[0];rr(17,122,46,534,6);g.fill();g.restore();
@@ -2461,45 +2452,6 @@ drawReg=function(i){if(S.regs[i]){g.fillStyle='rgba(36,54,49,.16)';rr(RX[i]-46,C
 
 
 /* v34 — store visual refinement: facade, floor, shelves, checkout and entrance. */
-const v34Background2=paintBG;
-paintBG=function(){
-  v34Background2();
-  const ix=16,iy=92,iw=W-32,ih=H-150;
-  g.save();
-  g.beginPath();g.rect(ix,iy,iw,ih);g.clip();
-  for(let y=iy+10;y<iy+ih;y+=26){
-    g.fillStyle='rgba(255,255,255,.18)';g.fillRect(ix,y,iw,1.2);
-    g.fillStyle='rgba(64,84,82,.08)';g.fillRect(ix,y+12.5,iw,1);
-  }
-  for(let x=ix+12;x<ix+iw;x+=28){
-    g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x,iy,1,ih);
-    g.fillStyle='rgba(44,62,67,.04)';g.fillRect(x+14,iy,1,ih);
-  }
-  g.fillStyle='rgba(62,87,88,.22)';g.fillRect(ix,iy+2,iw,2);
-  g.fillStyle='rgba(255,255,255,.38)';g.fillRect(ix,iy+5,iw,1);
-  g.fillStyle='rgba(46,66,65,.18)';g.fillRect(ix,iy+ih-2,iw,2);
-  g.restore();
-};
-const v34Wall=drawWall;
-drawWall=function(){
-  const top=78,innerX=14,innerW=W-28;
-  g.save();
-  g.fillStyle=grad(0,top,0,top+18,[[0,'rgba(255,251,244,.96)'],[1,'rgba(220,229,223,.95)']]);rr(innerX,top,innerW,20,8);g.fill();
-  g.fillStyle=grad(0,top+18,0,top+42,[[0,'rgba(110,140,136,.88)'],[1,'rgba(74,103,101,.95)']]);rr(innerX,top+16,innerW,28,8);g.fill();
-  g.fillStyle='rgba(255,255,255,.18)';rr(innerX+10,top+20,innerW-20,3,2);g.fill();
-  txt('МОЙ МАГАЗИН',W/2,top+34,'900 16px '+TF,'#fff7ea');
-  for(const px of [26,154,386,514]){g.fillStyle='rgba(54,79,81,.18)';g.fillRect(px,95,3,H-180);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(px+1,95,1,H-180);}  
-  for(const wx of [108,270,432]){
-    g.fillStyle='rgba(78,113,123,.18)';rr(wx-48,103,96,56,8);g.fill();
-    g.fillStyle=grad(0,103,0,159,[[0,'rgba(187,228,243,.62)'],[.55,'rgba(113,174,197,.3)'],[1,'rgba(72,106,118,.12)']]);rr(wx-44,107,88,48,6);g.fill();
-    g.fillStyle='rgba(255,255,255,.24)';g.fillRect(wx-36,110,8,40);
-    g.fillStyle='rgba(255,255,255,.1)';g.fillRect(wx-8,108,1,46);g.fillRect(wx+16,108,1,46);
-  }
-  g.fillStyle='#c99f69';rr(456,95,50,12,4);g.fill();g.fillStyle='#f2d8b1';rr(460,98,42,6,3);g.fill();txt('ИНФО',481,104,'800 7px '+TF,'#6b4c2b');
-  g.fillStyle='#5b775f';g.beginPath();g.arc(44,128,16,0,7);g.fill();g.fillStyle='#739678';g.beginPath();g.arc(58,116,13,0,7);g.fill();g.fillStyle='#8ab38c';g.beginPath();g.arc(31,116,12,0,7);g.fill();g.fillStyle='#caa072';rr(41,129,6,17,3);g.fill();
-  g.restore();
-  v34Wall();
-};
 const v34Door2=drawDoor;
 drawDoor=function(){
   const by=H-46,x=12,w=56;
@@ -2519,7 +2471,6 @@ drawShelf=function(i){
   g.save();
   g.fillStyle='rgba(56,79,77,.16)';rr(x-4,y+2,8,SHH-4,3);g.fill();rr(x+SHW-4,y+2,8,SHH-4,3);g.fill();
   g.fillStyle='rgba(255,255,255,.24)';g.fillRect(x+10,y+12,SHW-20,1.2);g.fillRect(x+10,y+35,SHW-20,1.2);g.fillRect(x+10,y+58,SHW-20,1.2);
-  for(let k=0;k<6;k++){const px=x+20+k*29;g.fillStyle='rgba(255,255,255,.14)';rr(px,y+15,18,12,2);g.fill();g.fillStyle='rgba(255,255,255,.12)';rr(px+4,y+38,12,9,2);g.fill();}
   g.fillStyle='#ffd86b';for(let k=0;k<5;k++){rr(x+18+k*36,y+64,22,5,2);g.fill();}
   g.restore();
 };
@@ -2587,17 +2538,7 @@ function draw(){
   }
   drawSignStars();
   if(G.speed===0){g.fillStyle='rgba(30,20,40,.72)';rr(W/2-48,383,96,26,13);g.fill();txt('❚❚ ПАУЗА',W/2,396.5,'900 12px '+TF,'#fff');}
-  // вечерний свет и виньетка
-  const p=S.dayT/DAY_LEN;
-  if(p>.6){const a=(p-.6)/.4*.2;g.fillStyle='rgba(255,130,50,'+a+')';g.fillRect(-ox/sc,-oy/sc,cv.width/(dpr*sc),cv.height/(dpr*sc));}
-  if(p>.8){
-    const nn=clamp((p-.8)/.2,0,1);
-    for(let i=0;i<4;i++)if(S.shelves[i])glow(SHX[i],SHY[i]+14,150,'rgba(255,225,160,'+(.26*nn)+')','rgba(255,225,160,0)');
-    for(let i=0;i<3;i++)if(S.regs[i])glow(RX[i],CT+10,110,'rgba(255,225,160,'+(.22*nn)+')','rgba(255,225,160,0)');
-  }
-  const vr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);
-  vr.addColorStop(0,'rgba(20,10,30,0)');vr.addColorStop(1,'rgba(20,10,30,.28)');
-  g.fillStyle=vr;g.fillRect(-ox/sc,-oy/sc,cv.width/(dpr*sc),cv.height/(dpr*sc));
+
 }
 
 /* ====== ВВОД ====== */
@@ -3246,7 +3187,7 @@ $('hbRate').addEventListener('click',()=>{
 });
 function setHtml(){
   const tg=on=>'<b>'+(on?'Вкл':'Выкл')+'</b>';
-  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v36</div>'+
+  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v37</div>'+
     '<div class="hset"><span>🔊 Звуки</span><button class="btn '+(S.muted?'gray':'')+'" data-h="mute" style="min-width:72px">'+(S.muted?'Выкл':'Вкл')+'</button></div>'+
     (document.fullscreenEnabled||document.webkitFullscreenEnabled?'<div class="hset"><span>⛶ Во весь экран</span><button class="btn '+(fsOn()?'':'gray')+'" data-h="fs" style="min-width:72px">'+(fsOn()?'Вкл':'Выкл')+'</button></div>':'')+
     '<div class="hset"><span>🎵 Музыка</span><button class="btn '+(S.music?'':'gray')+'" data-h="music" style="min-width:72px">'+(S.music?'Вкл':'Выкл')+'</button></div>';
