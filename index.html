@@ -150,7 +150,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#3d
 <button class="hb" id="hbNew" style="left:48.8%;top:49.9%;width:43.3%;height:8.8%" aria-label="Начать новую игру"></button>
 <button class="hb" id="hbRate" style="left:48.3%;top:60.6%;width:44%;height:8.8%" aria-label="Рейтинг"></button>
 <button class="hb" id="hbSet" style="left:47.9%;top:70.9%;width:44.5%;height:9%" aria-label="Настройки"></button>
-<span id="gameVersion">v31</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
+<span id="gameVersion">v32</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
 </div></div>
 <div id="app">
   <div id="hud">
@@ -640,7 +640,7 @@ function spawn(forceType,carIdx,fromBus){
     skin:pick(['#f2c9a0','#e0ac80','#c68b5e','#fbd9b8','#a9744f']),
     wantN:1+(Math.random()<.55?1:0)+(Math.random()<.25?1:0)+(tour?1:0)+(S.svc.carts&&Math.random()<.35?1:0),
     items:[],scanned:0,patience:30,maxPat:30,q:-1,ks:-1,emo:null,bob:rnd(0,6),seed:rnd(0,50),vx:0,
-    moving:true,dead:false,paid:false,bagE:null
+    moving:true,dead:false,paid:false,bagE:null,npcSpr:shopperSprite(type,f,acc,cane),face:false
   };
   if(type==='vip'){nc.vip=true;nc.shirt='#d9a21b';nc.shirt2='#ffd86b';nc.pants='#2b2b33';nc.wantN=4;nc.patience=nc.maxPat=24;nc.tol=3;nc.pat=0;nc.skin='#f2c9a0';}
   if(type==='inspector'){nc.inspector=true;nc.ins=true;nc.shirt='#59606b';nc.shirt2='#8a929e';nc.pants='#2f3640';nc.cap='#2f3640';nc.wantN=0;nc.pat=0;nc.tol=9;}
@@ -2191,6 +2191,21 @@ function car(x,y,col,dir){
 }
 const traffic=[],amb=[];let trT=1,trInit=false,ambT=1;
 const NPCS=['npc_businessman','npc_jogger','npc_woman','npc_woman_bag','npc_woman_dog','npc_woman_hat','npc_phone','npc_man_backpack','npc_elder_woman'];
+function shopperSprite(type,f,acc,cane){
+  if(type==='vip'||type==='inspector')return 'npc_businessman';
+  if(type==='thief')return Math.random()<.5?'npc_phone':'npc_man_backpack';
+  if(type==='kid'||type==='teen')return Math.random()<.5?'npc_jogger':'npc_man_backpack';
+  if(type==='old')return 'npc_elder_woman';
+  if(f){
+    if(cane)return 'npc_elder_woman';
+    if(acc==='pack')return 'npc_woman_bag';
+    if(acc==='scarf')return 'npc_woman_hat';
+    return Math.random()<.22?'npc_woman_dog':'npc_woman';
+  }
+  if(acc==='pack')return 'npc_man_backpack';
+  if(acc==='glasses')return 'npc_businessman';
+  return Math.random()<.35?'npc_phone':'npc_businessman';
+}
 const TRCOL=['#e5533d','#3d82e0','#35b36b','#f2b134','#8e5fd0','#e8e8ee','#2b2f3a'];
 function busGap(lane,x){ // есть ли препятствие впереди
   let best=1e9;
@@ -2273,9 +2288,19 @@ function drawCust(c){
   if(c.state==='toq'||c.state==='queue'){const f=c.patience/c.maxPat;mood=f>.5?0:(f>.25?1:2);}
   else if(c.state==='leave')mood=(c.emo==='😊'||!c.emo)?0:2;
   const hold=c.items.length>0&&c.state!=='leave',bag=c.state==='leave'&&c.paid;
-  drawPerson(c.x,c.y,{k:c.k,kid:c.kid,f:c.f,shirt:c.shirt,shirt2:c.shirt2,pants:c.pants,skin:c.skin,hair:c.hair,hs:c.hs,cap:c.cap,acc:c.acc,cane:c.cane&&!hold&&!bag,packCol:c.packCol,pat:c.pat,seed:c.seed,
-    mood,happy:bag,walk:c.moving,bob:c.bob,tilt:clamp(c.vx/110,-1,1)*.07,basket:hold,bItem:hold?PM[c.items[0].id].e:null,bag:c.ins?'📋':(bag?c.bagE:null),
-    reach:c.state==='browse'?(.5+.5*Math.sin(tAll*7+c.seed)):0});
+  const fl=(c.vx||0)<-1;if(Math.abs(c.vx||0)>4)c.face=fl;
+  if(atlOK&&c.npcSpr){
+    const st=c.moving?Math.abs(Math.sin(c.bob)):0,sca=(c.k||1)*.52,rise=c.moving?st*2.5:0,til=clamp(c.vx/120,-1,1)*.04;
+    g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(c.x,c.y+1,8*sca/.52,2.5*sca/.52,0,0,7);g.fill();
+    g.save();g.translate(c.x,c.y-2);g.rotate(til+(c.moving?Math.sin(c.bob)*.045*((c.face?-1:1)||1):0));g.scale(1+.03*st,1-.04*st+.03);g.translate(0,-rise);spr(c.npcSpr,0,0,sca,c.face);g.restore();
+    if(hold){txt(PM[c.items[0].id].e,c.x+11,c.y-8,'14px '+EF,'#000');if(c.items.length>1)txt('🧺',c.x-10,c.y-5,'12px '+EF,'#000');}
+    if(c.ins)txt('📋',c.x+11,c.y-6,'13px '+EF,'#000');
+    else if(bag&&c.bagE)txt(c.bagE,c.x+11,c.y-6,'14px '+EF,'#000');
+  }else{
+    drawPerson(c.x,c.y,{k:c.k,kid:c.kid,f:c.f,shirt:c.shirt,shirt2:c.shirt2,pants:c.pants,skin:c.skin,hair:c.hair,hs:c.hs,cap:c.cap,acc:c.acc,cane:c.cane&&!hold&&!bag,packCol:c.packCol,pat:c.pat,seed:c.seed,
+      mood,happy:bag,walk:c.moving,bob:c.bob,tilt:clamp(c.vx/110,-1,1)*.07,basket:hold,bItem:hold?PM[c.items[0].id].e:null,bag:c.ins?'📋':(bag?c.bagE:null),
+      reach:c.state==='browse'?(.5+.5*Math.sin(tAll*7+c.seed)):0});
+  }
   if(c.vip&&c.state!=='leave')txt('👑',c.x,c.y-40,'16px '+EF,'#000');
   if(c.thief&&!c.caught){
     const pu=.5+.5*Math.sin(tAll*8);
@@ -3090,7 +3115,7 @@ $('hbRate').addEventListener('click',()=>{
 });
 function setHtml(){
   const tg=on=>'<b>'+(on?'Вкл':'Выкл')+'</b>';
-  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v31</div>'+
+  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v32</div>'+
     '<div class="hset"><span>🔊 Звуки</span><button class="btn '+(S.muted?'gray':'')+'" data-h="mute" style="min-width:72px">'+(S.muted?'Выкл':'Вкл')+'</button></div>'+
     (document.fullscreenEnabled||document.webkitFullscreenEnabled?'<div class="hset"><span>⛶ Во весь экран</span><button class="btn '+(fsOn()?'':'gray')+'" data-h="fs" style="min-width:72px">'+(fsOn()?'Вкл':'Выкл')+'</button></div>':'')+
     '<div class="hset"><span>🎵 Музыка</span><button class="btn '+(S.music?'':'gray')+'" data-h="music" style="min-width:72px">'+(S.music?'Вкл':'Выкл')+'</button></div>';
