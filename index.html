@@ -150,7 +150,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#3d
 <button class="hb" id="hbNew" style="left:48.8%;top:49.9%;width:43.3%;height:8.8%" aria-label="Начать новую игру"></button>
 <button class="hb" id="hbRate" style="left:48.3%;top:60.6%;width:44%;height:8.8%" aria-label="Рейтинг"></button>
 <button class="hb" id="hbSet" style="left:47.9%;top:70.9%;width:44.5%;height:9%" aria-label="Настройки"></button>
-<span id="gameVersion">v33</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
+<span id="gameVersion">v34</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
 </div></div>
 <div id="app">
   <div id="hud">
@@ -2455,6 +2455,94 @@ drawShelf=function(i){
 const v31Reg=drawReg;
 drawReg=function(i){if(S.regs[i]){g.fillStyle='rgba(36,54,49,.16)';rr(RX[i]-46,CT+6,103,50,10);g.fill();}v31Reg(i);};
 
+
+
+/* v34 — store visual refinement: facade, floor, shelves, checkout and entrance. */
+const v34Background2=paintBG;
+paintBG=function(){
+  v34Background2();
+  const ix=16,iy=92,iw=W-32,ih=H-150;
+  g.save();
+  g.beginPath();g.rect(ix,iy,iw,ih);g.clip();
+  const fg=grad(0,iy,0,iy+ih,[[0,'rgba(255,250,244,.72)'],[.42,'rgba(243,234,221,.58)'],[1,'rgba(208,222,214,.48)']]);
+  g.fillStyle=fg;g.fillRect(ix,iy,iw,ih);
+  for(let y=iy+10;y<iy+ih;y+=26){
+    g.fillStyle='rgba(255,255,255,.18)';g.fillRect(ix,y,iw,1.2);
+    g.fillStyle='rgba(64,84,82,.08)';g.fillRect(ix,y+12.5,iw,1);
+  }
+  for(let x=ix+12;x<ix+iw;x+=28){
+    g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x,iy,1,ih);
+    g.fillStyle='rgba(44,62,67,.04)';g.fillRect(x+14,iy,1,ih);
+  }
+  for(const lx of [110,270,430])glow(lx,118,72,'rgba(255,244,220,.34)','rgba(255,244,220,0)');
+  g.fillStyle='rgba(62,87,88,.22)';g.fillRect(ix,iy+2,iw,2);
+  g.fillStyle='rgba(255,255,255,.38)';g.fillRect(ix,iy+5,iw,1);
+  g.fillStyle='rgba(46,66,65,.18)';g.fillRect(ix,iy+ih-2,iw,2);
+  g.restore();
+};
+const v34Wall=drawWall;
+drawWall=function(){
+  const top=78,innerX=14,innerW=W-28;
+  g.save();
+  g.fillStyle=grad(0,top,0,top+18,[[0,'rgba(255,251,244,.96)'],[1,'rgba(220,229,223,.95)']]);rr(innerX,top,innerW,20,8);g.fill();
+  g.fillStyle=grad(0,top+18,0,top+42,[[0,'rgba(110,140,136,.88)'],[1,'rgba(74,103,101,.95)']]);rr(innerX,top+16,innerW,28,8);g.fill();
+  g.fillStyle='rgba(255,255,255,.18)';rr(innerX+10,top+20,innerW-20,3,2);g.fill();
+  txt('МОЙ МАГАЗИН',W/2,top+34,'900 16px '+TF,'#fff7ea');
+  for(const px of [26,154,386,514]){g.fillStyle='rgba(54,79,81,.18)';g.fillRect(px,95,3,H-180);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(px+1,95,1,H-180);}  
+  for(const wx of [108,270,432]){
+    g.fillStyle='rgba(78,113,123,.18)';rr(wx-48,103,96,56,8);g.fill();
+    g.fillStyle=grad(0,103,0,159,[[0,'rgba(187,228,243,.62)'],[.55,'rgba(113,174,197,.3)'],[1,'rgba(72,106,118,.12)']]);rr(wx-44,107,88,48,6);g.fill();
+    g.fillStyle='rgba(255,255,255,.24)';g.fillRect(wx-36,110,8,40);
+    g.fillStyle='rgba(255,255,255,.1)';g.fillRect(wx-8,108,1,46);g.fillRect(wx+16,108,1,46);
+  }
+  g.fillStyle='#c99f69';rr(456,95,50,12,4);g.fill();g.fillStyle='#f2d8b1';rr(460,98,42,6,3);g.fill();txt('ИНФО',481,104,'800 7px '+TF,'#6b4c2b');
+  g.fillStyle='#5b775f';g.beginPath();g.arc(44,128,16,0,7);g.fill();g.fillStyle='#739678';g.beginPath();g.arc(58,116,13,0,7);g.fill();g.fillStyle='#8ab38c';g.beginPath();g.arc(31,116,12,0,7);g.fill();g.fillStyle='#caa072';rr(41,129,6,17,3);g.fill();
+  g.restore();
+  v34Wall();
+};
+const v34Door2=drawDoor;
+drawDoor=function(){
+  const by=H-46,x=12,w=56;
+  g.fillStyle='rgba(39,58,65,.24)';rr(x-8,by-4,w+16,18,5);g.fill();
+  g.fillStyle=grad(0,by-9,0,by-1,[[0,'#eef3ec'],[1,'#a5b9b1']]);rr(x-6,by-10,w+12,9,4);g.fill();
+  g.fillStyle='rgba(255,250,236,.72)';rr(x+7,by-13,w-14,4,2);g.fill();
+  v34Door2();
+  g.fillStyle='rgba(45,64,67,.24)';rr(x+6,by+10,w-12,8,2);g.fill();
+  g.fillStyle='#5f4737';rr(x+10,by+12,w-20,4,2);g.fill();
+  g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x+18,by+13,w-36,1);
+};
+const v34Shelf2=drawShelf;
+drawShelf=function(i){
+  v34Shelf2(i);
+  if(!S.shelves[i])return;
+  const x=SHX[i]-SHW/2,y=SHY[i]-SHH/2;
+  g.save();
+  g.fillStyle='rgba(56,79,77,.16)';rr(x-4,y+2,8,SHH-4,3);g.fill();rr(x+SHW-4,y+2,8,SHH-4,3);g.fill();
+  g.fillStyle='rgba(255,255,255,.24)';g.fillRect(x+10,y+12,SHW-20,1.2);g.fillRect(x+10,y+35,SHW-20,1.2);g.fillRect(x+10,y+58,SHW-20,1.2);
+  for(let k=0;k<6;k++){const px=x+20+k*29;g.fillStyle='rgba(255,255,255,.14)';rr(px,y+15,18,12,2);g.fill();g.fillStyle='rgba(255,255,255,.12)';rr(px+4,y+38,12,9,2);g.fill();}
+  g.fillStyle='#ffd86b';for(let k=0;k<5;k++){rr(x+18+k*36,y+64,22,5,2);g.fill();}
+  g.restore();
+};
+const v34Reg2=drawReg;
+drawReg=function(i){
+  v34Reg2(i);
+  const r=S.regs[i];if(!r)return;
+  const cx=RX[i],x=cx-50,y=CT,w=100,h=46;
+  g.save();
+  g.fillStyle='rgba(255,255,255,.16)';rr(x+7,y+24,50,8,3);g.fill();
+  g.fillStyle='rgba(30,38,44,.28)';rr(x+8,y+26,48,10,4);g.fill();
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x+11,y+29,42,1.2);
+  g.fillStyle='rgba(255,255,255,.2)';rr(x+70,y+3,24,4,2);g.fill();
+  g.fillStyle='#ffb25a';rr(x+88,y+24,7,12,2);g.fill();g.fillStyle='#f3e7d6';rr(x+91,y+22,5,4,1);g.fill();
+  g.restore();
+};
+const v34Boxes2=drawBoxes;
+drawBoxes=function(){
+  v34Boxes2();
+  const bx=442,by=700;
+  g.fillStyle='rgba(92,71,49,.28)';rr(bx-10,by-6,104,10,4);g.fill();
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(bx+8,by-2,68,1.2);
+};
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#1c1722';ctx.fillRect(0,0,cv.width,cv.height);
@@ -3157,7 +3245,7 @@ $('hbRate').addEventListener('click',()=>{
 });
 function setHtml(){
   const tg=on=>'<b>'+(on?'Вкл':'Выкл')+'</b>';
-  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v33</div>'+
+  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v34</div>'+
     '<div class="hset"><span>🔊 Звуки</span><button class="btn '+(S.muted?'gray':'')+'" data-h="mute" style="min-width:72px">'+(S.muted?'Выкл':'Вкл')+'</button></div>'+
     (document.fullscreenEnabled||document.webkitFullscreenEnabled?'<div class="hset"><span>⛶ Во весь экран</span><button class="btn '+(fsOn()?'':'gray')+'" data-h="fs" style="min-width:72px">'+(fsOn()?'Вкл':'Выкл')+'</button></div>':'')+
     '<div class="hset"><span>🎵 Музыка</span><button class="btn '+(S.music?'':'gray')+'" data-h="music" style="min-width:72px">'+(S.music?'Вкл':'Выкл')+'</button></div>';
