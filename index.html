@@ -150,7 +150,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#3d
 <button class="hb" id="hbNew" style="left:48.8%;top:49.9%;width:43.3%;height:8.8%" aria-label="Начать новую игру"></button>
 <button class="hb" id="hbRate" style="left:48.3%;top:60.6%;width:44%;height:8.8%" aria-label="Рейтинг"></button>
 <button class="hb" id="hbSet" style="left:47.9%;top:70.9%;width:44.5%;height:9%" aria-label="Настройки"></button>
-<span id="gameVersion">v34</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
+<span id="gameVersion">v35</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
 </div></div>
 <div id="app">
   <div id="hud">
@@ -2464,8 +2464,6 @@ paintBG=function(){
   const ix=16,iy=92,iw=W-32,ih=H-150;
   g.save();
   g.beginPath();g.rect(ix,iy,iw,ih);g.clip();
-  const fg=grad(0,iy,0,iy+ih,[[0,'rgba(255,250,244,.72)'],[.42,'rgba(243,234,221,.58)'],[1,'rgba(208,222,214,.48)']]);
-  g.fillStyle=fg;g.fillRect(ix,iy,iw,ih);
   for(let y=iy+10;y<iy+ih;y+=26){
     g.fillStyle='rgba(255,255,255,.18)';g.fillRect(ix,y,iw,1.2);
     g.fillStyle='rgba(64,84,82,.08)';g.fillRect(ix,y+12.5,iw,1);
@@ -2474,7 +2472,6 @@ paintBG=function(){
     g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x,iy,1,ih);
     g.fillStyle='rgba(44,62,67,.04)';g.fillRect(x+14,iy,1,ih);
   }
-  for(const lx of [110,270,430])glow(lx,118,72,'rgba(255,244,220,.34)','rgba(255,244,220,0)');
   g.fillStyle='rgba(62,87,88,.22)';g.fillRect(ix,iy+2,iw,2);
   g.fillStyle='rgba(255,255,255,.38)';g.fillRect(ix,iy+5,iw,1);
   g.fillStyle='rgba(46,66,65,.18)';g.fillRect(ix,iy+ih-2,iw,2);
@@ -3245,7 +3242,7 @@ $('hbRate').addEventListener('click',()=>{
 });
 function setHtml(){
   const tg=on=>'<b>'+(on?'Вкл':'Выкл')+'</b>';
-  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v34</div>'+
+  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v35</div>'+
     '<div class="hset"><span>🔊 Звуки</span><button class="btn '+(S.muted?'gray':'')+'" data-h="mute" style="min-width:72px">'+(S.muted?'Выкл':'Вкл')+'</button></div>'+
     (document.fullscreenEnabled||document.webkitFullscreenEnabled?'<div class="hset"><span>⛶ Во весь экран</span><button class="btn '+(fsOn()?'':'gray')+'" data-h="fs" style="min-width:72px">'+(fsOn()?'Вкл':'Выкл')+'</button></div>':'')+
     '<div class="hset"><span>🎵 Музыка</span><button class="btn '+(S.music?'':'gray')+'" data-h="music" style="min-width:72px">'+(S.music?'Вкл':'Выкл')+'</button></div>';
