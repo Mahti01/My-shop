@@ -150,7 +150,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#3d
 <button class="hb" id="hbNew" style="left:48.8%;top:49.9%;width:43.3%;height:8.8%" aria-label="Начать новую игру"></button>
 <button class="hb" id="hbRate" style="left:48.3%;top:60.6%;width:44%;height:8.8%" aria-label="Рейтинг"></button>
 <button class="hb" id="hbSet" style="left:47.9%;top:70.9%;width:44.5%;height:9%" aria-label="Настройки"></button>
-<span id="gameVersion">v35</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
+<span id="gameVersion">v36</span><div id="homeDlg"><div class="mbox"><div id="hdText"></div><button class="btn" id="hdBtn">Ок</button><button class="btn gray" id="hdBtn2" style="display:none"></button></div></div>
 </div></div>
 <div id="app">
   <div id="hud">
@@ -1026,12 +1026,11 @@ function update(dt){
 
 /* ====== ОТРИСОВКА ====== */
 const cv=$('cv'),ctx=cv.getContext('2d');
-const bg=document.createElement('canvas');
-const bgW=document.createElement('canvas');let bgR={x:0,y:0,res:1};
+let bgW=document.createElement('canvas');let bgR={x:0,y:0,res:1};
 let g=ctx,sc=1,ox=0,oy=0,dpr=1;
 const FXB=0;           // тени без размытия в динамическом слое: размытие на каждом кадре сильно греет телефон
 let DPRCAP=2;
-let cbs=1,cbx=0,cby=0,zoom=1,tx=0,ty=0,vw=1,vh=1,bgV={z:1,x:0,y:0},bgTO=0;
+let cbs=1,cbx=0,cby=0,zoom=1,tx=0,ty=0,vw=1,vh=1,lastCameraMove=-Infinity;
 const ZMIN=.75,ZMAX=3;
 function applyView(){
   zoom=Math.max(ZMIN,Math.min(ZMAX,zoom));
@@ -1043,17 +1042,22 @@ function zoomAt(f,cx,cy){
   const nz=Math.max(ZMIN,Math.min(ZMAX,zoom*f)),k=nz/zoom;
   tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;zoom=nz;applyView();schedBG();
 }
-function schedBG(){clearTimeout(bgTO);bgTO=setTimeout(renderBG,140);}
+function schedBG(){lastCameraMove=performance.now();}
 function resize(){
   const r=cv.parentElement.getBoundingClientRect();
-  dpr=Math.min(window.devicePixelRatio||1,DPRCAP);
-  cv.width=Math.max(1,Math.round(r.width*dpr));cv.height=Math.max(1,Math.round(r.height*dpr));
+  // Ignore transient zero sizes (hidden menu, orientation or browser toolbar).
+  if(r.width<2||r.height<2)return;
+  const ndpr=Math.min(window.devicePixelRatio||1,DPRCAP);
+  const cw=Math.max(1,Math.round(r.width*ndpr)),ch=Math.max(1,Math.round(r.height*ndpr));
+  if(bgW.width>300&&vw===r.width&&vh===r.height&&dpr===ndpr&&cv.width===cw&&cv.height===ch)return;
+  dpr=ndpr;
+  if(cv.width!==cw)cv.width=cw;if(cv.height!==ch)cv.height=ch;
   cv.style.width=r.width+'px';cv.style.height=r.height+'px';
   vw=r.width;vh=r.height;
   cbs=Math.min(r.width/VW,r.height/VH);cbx=(r.width-VW*cbs)/2+MX*cbs;cby=(r.height-VH*cbs)/2+MT*cbs;
-  applyView();
-  EY=H-8;
+  applyView();EY=H-8;
   renderBG();
+  if(!G.home)draw();
 }
 function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);}
 function txt(s,x,y,font,col,al){g.font=font;g.fillStyle=col;g.textAlign=al||'center';g.textBaseline='middle';g.fillText(s,x,y);}
@@ -1564,26 +1568,25 @@ function scenery(X0,X1,Y0,bot){
   for(const o of ops)o[1]();
 }
 function renderBG(){
-  // 1) «запасной» слой: весь мир с запасом по краям, рисуется один раз и никогда не оставляет пустот при масштабировании
-  const sv=[sc,ox,oy];
-  const zs=ZMIN,s0=cbs*zs,ox0=cbx*zs+vw*(1-zs)/2,oy0=cby*zs+vh*(1-zs)/2;
-  sc=s0;ox=ox0;oy=oy0;
-  const X0=-ox0/s0-8,X1=(vw-ox0)/s0+8,Y0=-oy0/s0-8,Y1=(vh-oy0)/s0+8;
-  let res=Math.min(2.2,Math.max(1,cbs*dpr*2));
-  while((X1-X0)*(Y1-Y0)*res*res>5e6)res*=.9;
-  bgR={x:X0,y:Y0,res:res};bgExt={X0:X0,X1:X1,Y0:Y0,Y1:Y1};wExt={X0:X0,X1:X1,Y0:Y0,Y1:Y1};
-  bgW.width=Math.max(1,Math.ceil((X1-X0)*res));bgW.height=Math.max(1,Math.ceil((Y1-Y0)*res));
-  let b=bgW.getContext('2d');
-  g=b;b.setTransform(res,0,0,res,-X0*res,-Y0*res);paintBG();
-  // 2) чёткий слой под текущий вид
-  sc=sv[0];ox=sv[1];oy=sv[2];
-  bg.width=Math.max(1,cv.width);bg.height=Math.max(1,cv.height);
-  b=bg.getContext('2d');
-  bgV={z:zoom,x:tx,y:ty};
-  bgExt={X0:-ox/sc-4,X1:(vw-ox)/sc+4,Y0:-oy/sc-4,Y1:(vh-oy)/sc+4};
-  g=b;b.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
-  paintBG();
-  g=ctx;
+  // One stable world cache covers every allowed camera position. Rebuild only
+  // on real viewport/scene changes, never during a pan or pinch gesture.
+  const s0=cbs*ZMIN,ox0=cbx*ZMIN+vw*(1-ZMIN)/2,oy0=cby*ZMIN+vh*(1-ZMIN)/2;
+  const X0=-ox0/s0-12,X1=(vw-ox0)/s0+12,Y0=-oy0/s0-12,Y1=(vh-oy0)/s0+12;
+  const ww=X1-X0,hh=Y1-Y0;
+  const res=Math.min(2.2,Math.max(1,cbs*dpr*2),Math.sqrt(4e6/(ww*hh)),3072/ww,3072/hh);
+  const next=document.createElement('canvas');
+  next.width=Math.max(1,Math.ceil(ww*res));next.height=Math.max(1,Math.ceil(hh*res));
+  const b=next.getContext('2d',{alpha:false});
+  if(!b)return;
+  const previousExt=bgExt,oldG=g;
+  try{
+    bgExt={X0,X1,Y0,Y1};g=b;
+    b.fillStyle='#85ba83';b.fillRect(0,0,next.width,next.height);
+    b.setTransform(res,0,0,res,-X0*res,-Y0*res);paintBG();
+    const old=bgW;bgW=next;bgR={x:X0,y:Y0,res};wExt={X0,X1,Y0,Y1};
+    old.width=1;old.height=1;
+  }catch(err){bgExt=previousExt;next.width=1;next.height=1;console.error('World cache:',err);}
+  finally{g=oldG;}
 }
 
 /* ---- динамика ---- */
@@ -2541,10 +2544,11 @@ drawBoxes=function(){
   g.fillStyle='rgba(255,255,255,.18)';g.fillRect(bx+8,by-2,68,1.2);
 };
 function draw(){
+  // Crop the opaque world cache directly into the complete viewport. No black clear.
   ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle='#1c1722';ctx.fillRect(0,0,cv.width,cv.height);
-  if(bgV.z===zoom&&bgV.x===tx&&bgV.y===ty)ctx.drawImage(bg,0,0);
-  else{ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);ctx.drawImage(bgW,bgR.x,bgR.y,bgW.width/bgR.res,bgW.height/bgR.res);}
+  const bx=(-ox/sc-bgR.x)*bgR.res,by=(-oy/sc-bgR.y)*bgR.res;
+  const bw=vw/sc*bgR.res,bh=vh/sc*bgR.res;
+  ctx.drawImage(bgW,bx,by,bw,bh,0,0,cv.width,cv.height);
   ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
   g=ctx;
   drawCars();drawDeco();drawLot();drawLotTop();drawDoor();drawBoxes();drawWall();drawCarts();drawCams();
@@ -3242,7 +3246,7 @@ $('hbRate').addEventListener('click',()=>{
 });
 function setHtml(){
   const tg=on=>'<b>'+(on?'Вкл':'Выкл')+'</b>';
-  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v35</div>'+
+  return '<div class="mhero">⚙️</div><h3>Настройки</h3><div class="note" style="text-align:center">Версия v36</div>'+
     '<div class="hset"><span>🔊 Звуки</span><button class="btn '+(S.muted?'gray':'')+'" data-h="mute" style="min-width:72px">'+(S.muted?'Выкл':'Вкл')+'</button></div>'+
     (document.fullscreenEnabled||document.webkitFullscreenEnabled?'<div class="hset"><span>⛶ Во весь экран</span><button class="btn '+(fsOn()?'':'gray')+'" data-h="fs" style="min-width:72px">'+(fsOn()?'Вкл':'Выкл')+'</button></div>':'')+
     '<div class="hset"><span>🎵 Музыка</span><button class="btn '+(S.music?'':'gray')+'" data-h="music" style="min-width:72px">'+(S.music?'Вкл':'Выкл')+'</button></div>';
@@ -3292,7 +3296,7 @@ function frame(now){
   draw();
   dAvg=dAvg*.92+(performance.now()-t0)*.08;
   // если кадр рисуется слишком долго, снижаем разрешение холста
-  if(dAvg>9&&DPRCAP>1.25&&now-lastAdj>2500){DPRCAP-=.25;lastAdj=now;dAvg=0;resize();}
+  if(dAvg>9&&DPRCAP>1.25&&now-lastAdj>2500&&ptrs.size===0&&now-lastCameraMove>800){DPRCAP-=.25;lastAdj=now;dAvg=0;resize();}
 }
 requestAnimationFrame(frame);
 })();
